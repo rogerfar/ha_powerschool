@@ -1,0 +1,12 @@
+{
+  "domain": "ha_powerschool",
+  "name": "Powerschool",
+  "codeowners": [
+    "@rogerfar"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/rogerfar/ha_powerschool",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/rogerfar/ha_powerschool/issues",
+  "version": "0.1.0"
+}
