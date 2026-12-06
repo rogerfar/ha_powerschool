@@ -1,0 +1,5 @@
+{
+  "enabledPlugins": {
+    "marketplace-skills@home-assistant-marketplace-skills": true
+  }
+}
