@@ -1,0 +1,14 @@
+{
+  "domain": "ha_powerschool",
+  "name": "PowerSchool",
+  "categories": ["productivity_information"],
+  "codeowners": ["@rogerfar"],
+  "config_flow": true,
+  "dependencies": ["diagnostics"],
+  "documentation": "https://github.com/rogerfar/ha_powerschool",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/rogerfar/ha_powerschool/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

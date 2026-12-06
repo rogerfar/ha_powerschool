@@ -1,0 +1,20 @@
+# https://www.home-assistant.io/integrations/default_config/
+default_config:
+
+# https://www.home-assistant.io/integrations/homeassistant/
+homeassistant:
+  debug: true
+
+# https://www.home-assistant.io/integrations/recorder/
+# Keep the database inside the container. SQLite's shared-memory files do not
+# work on the Windows folder mounted at /workspaces, and Home Assistant crashes
+# with "Bus error" when the database lives there. History is lost when the
+# container is rebuilt, which is fine for development.
+recorder:
+  db_url: sqlite:////tmp/ha_powerschool_dev.db
+
+# https://www.home-assistant.io/integrations/logger/
+logger:
+  default: info
+  logs:
+    custom_components.ha_powerschool: debug

@@ -1,0 +1,15 @@
+{
+    "entity": {
+        "sensor": {
+            "missing_assignments": {
+                "default": "mdi:clipboard-alert-outline"
+            },
+            "course_grade": {
+                "default": "mdi:school-outline"
+            },
+            "course_percent": {
+                "default": "mdi:percent-outline"
+            }
+        }
+    }
+}

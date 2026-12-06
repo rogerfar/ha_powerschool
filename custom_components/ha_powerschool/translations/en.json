@@ -1,0 +1,60 @@
+{
+    "config": {
+        "step": {
+            "user": {
+                "description": "Sign in with the parent portal account you use on your district's PowerSchool website.",
+                "data": {
+                    "server_url": "Server",
+                    "username": "Username",
+                    "password": "Password"
+                },
+                "data_description": {
+                    "server_url": "The address of your district's PowerSchool site, for example district.powerschool.com. Enter demo to try the integration with sample data.",
+                    "username": "The username you sign in to the parent portal with.",
+                    "password": "The password for that account."
+                }
+            },
+            "reauth_confirm": {
+                "title": "Sign in to PowerSchool again",
+                "description": "PowerSchool rejected the password for {username}. Enter the current password.",
+                "data": {
+                    "password": "Password"
+                },
+                "data_description": {
+                    "password": "The current password for the parent portal account."
+                }
+            }
+        },
+        "error": {
+            "cannot_connect": "Could not reach the PowerSchool server. Check the address.",
+            "invalid_auth": "The username or password is not correct.",
+            "not_supported": "This PowerSchool server's sign-in method is not supported yet.",
+            "unknown": "Unexpected error. Check the logs for details."
+        },
+        "abort": {
+            "already_configured": "This account is already set up.",
+            "reauth_successful": "Signed in again successfully."
+        }
+    },
+    "entity": {
+        "sensor": {
+            "missing_assignments": {
+                "name": "Missing assignments"
+            },
+            "course_grade": {
+                "name": "{course} grade"
+            },
+            "course_percent": {
+                "name": "{course} percentage"
+            }
+        }
+    },
+    "exceptions": {
+        "invalid_auth": {
+            "message": "PowerSchool rejected the stored credentials."
+        },
+        "update_failed": {
+            "message": "Could not fetch grades from PowerSchool."
+        }
+    }
+}
