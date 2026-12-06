@@ -9,6 +9,7 @@ from homeassistant.const import PERCENTAGE
 from homeassistant.core import callback
 
 from .entity import PowerSchoolStudentEntity
+from .scale import PROFICIENCY_NO_LEVEL, PROFICIENCY_SCALE, ProficiencyLevel
 
 if TYPE_CHECKING:
     from homeassistant.core import HomeAssistant
@@ -42,10 +43,10 @@ async def async_setup_entry(
                 if (student.id, course.id, "grade") not in known:
                     known.add((student.id, course.id, "grade"))
                     entities.append(CourseGradeSensor(coordinator, student, course))
-                # Many districts (standards-based grading) never show a
-                # percentage; only add the sensor once one appears.
+                # Only add a percentage once there is one: from PowerSchool, or
+                # estimated from a proficiency code.
                 if (
-                    course.percent is not None
+                    _course_percent(course)[0] is not None
                     and (student.id, course.id, "percent") not in known
                 ):
                     known.add((student.id, course.id, "percent"))
@@ -110,28 +111,69 @@ class _CourseSensor(PowerSchoolStudentEntity, SensorEntity):
         return {"teacher": course.teacher, "period": course.period, "term": course.term}
 
 
+def _course_percent(course: Course) -> tuple[float | None, ProficiencyLevel | None]:
+    """
+    Return the course percentage, and the scale level it was estimated from.
+
+    A percentage PowerSchool shows always wins. Otherwise a proficiency code
+    (MAS, ADV...) gives the middle of its official range, and the level is
+    returned so the sensor can say the value is an estimate.
+    """
+    if course.percent is not None:
+        return course.percent, None
+    level = PROFICIENCY_SCALE.get(course.letter_grade or "")
+    if level is None:
+        return None, None
+    return float(level.percent_estimate), level
+
+
 class CoursePercentSensor(_CourseSensor):
-    """Current grade in a course, as a percentage."""
+    """Current grade in a course, as a percentage (possibly estimated)."""
 
     _key = "course_percent"
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_state_class = SensorStateClass.MEASUREMENT
-    _attr_suggested_display_precision = 1
+    _attr_suggested_display_precision = 0
 
     @property
     def native_value(self) -> float | None:
         """Return the percentage."""
         course = self.course
-        return course.percent if course else None
+        return _course_percent(course)[0] if course else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str | bool | None]:
+        """Add whether the percentage is estimated, and from which range."""
+        attributes: dict[str, str | bool | None] = {**super().extra_state_attributes}
+        course = self.course
+        level = _course_percent(course)[1] if course else None
+        attributes["estimated"] = level is not None
+        if level is not None:
+            attributes["range"] = f"{level.percent_low}-{level.percent_high}"
+        return attributes
 
 
 class CourseGradeSensor(_CourseSensor):
-    """Current grade in a course: a letter or a proficiency code like PRG."""
+    """Current grade in a course: a letter, or a proficiency level by name."""
 
     _key = "course_grade"
 
     @property
     def native_value(self) -> str | None:
-        """Return the grade."""
+        """Return the grade, spelling out proficiency codes (ADV -> Advancing)."""
         course = self.course
-        return course.letter_grade if course else None
+        code = course.letter_grade if course else None
+        if code is None:
+            return None
+        if code in PROFICIENCY_SCALE:
+            return PROFICIENCY_SCALE[code].name
+        return PROFICIENCY_NO_LEVEL.get(code, code)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, str | None]:
+        """Add the grade as PowerSchool shows it."""
+        course = self.course
+        return {
+            **super().extra_state_attributes,
+            "code": course.letter_grade if course else None,
+        }
