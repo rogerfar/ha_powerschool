@@ -1,21 +1,47 @@
 {
-    "config": {
-        "step": {
-            "user": {
-                "description": "If you need help with the configuration have a look here: https://github.com/rogerfar/ha_powerschool",
-                "data": {
-                    "username": "Username",
-                    "password": "Password"
-                }
-            }
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to PowerSchool",
+        "description": "Use the parent portal account you sign in with at your district's PowerSchool site. Enter `demo` as the server to try the integration with sample data.",
+        "data": {
+          "server_url": "PowerSchool server",
+          "username": "Username",
+          "password": "Password"
         },
-        "error": {
-            "auth": "Username/Password is wrong.",
-            "connection": "Unable to connect to the server.",
-            "unknown": "Unknown error occurred."
-        },
-        "abort": {
-            "already_configured": "This entry is already configured."
+        "data_description": {
+          "server_url": "Your district's PowerSchool address, for example yourdistrict.powerschool.com."
         }
+      },
+      "reauth_confirm": {
+        "title": "Re-enter PowerSchool password",
+        "description": "PowerSchool rejected the saved password for {username}.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Username or password is wrong.",
+      "cannot_connect": "Unable to connect to the PowerSchool server.",
+      "not_supported": "This PowerSchool server's sign-in method is not supported yet.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This PowerSchool account is already configured.",
+      "reauth_successful": "Password updated."
     }
+  },
+  "entity": {
+    "sensor": {
+      "missing_assignments": {
+        "name": "Missing assignments"
+      }
+    },
+    "binary_sensor": {
+      "has_missing_assignments": {
+        "name": "Has missing assignments"
+      }
+    }
+  }
 }

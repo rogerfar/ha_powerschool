@@ -1,4 +1,4 @@
-"""Custom types for ha_powerschool."""
+"""Runtime data types for ha_powerschool."""
 
 from __future__ import annotations
 
@@ -7,19 +7,17 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from homeassistant.config_entries import ConfigEntry
-    from homeassistant.loader import Integration
 
-    from .api import IntegrationBlueprintApiClient
-    from .coordinator import BlueprintDataUpdateCoordinator
+    from .api import PowerSchoolClient
+    from .coordinator import PowerSchoolCoordinator
 
 
-type IntegrationBlueprintConfigEntry = ConfigEntry[IntegrationBlueprintData]
+type PowerSchoolConfigEntry = ConfigEntry[PowerSchoolRuntimeData]
 
 
 @dataclass
-class IntegrationBlueprintData:
-    """Data for the Blueprint integration."""
+class PowerSchoolRuntimeData:
+    """Objects shared by the platforms of one config entry."""
 
-    client: IntegrationBlueprintApiClient
-    coordinator: BlueprintDataUpdateCoordinator
-    integration: Integration
+    client: PowerSchoolClient
+    coordinator: PowerSchoolCoordinator

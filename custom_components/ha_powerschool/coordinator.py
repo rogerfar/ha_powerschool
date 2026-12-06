@@ -2,31 +2,52 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
 from .api import (
-    IntegrationBlueprintApiClientAuthenticationError,
-    IntegrationBlueprintApiClientError,
+    PowerSchoolAuthenticationError,
+    PowerSchoolClient,
+    PowerSchoolError,
 )
+from .const import DEFAULT_SCAN_INTERVAL, DOMAIN, LOGGER
+from .models import PowerSchoolData
 
 if TYPE_CHECKING:
-    from .data import IntegrationBlueprintConfigEntry
+    from homeassistant.core import HomeAssistant
+
+    from .data import PowerSchoolConfigEntry
 
 
-# https://developers.home-assistant.io/docs/integration_fetching_data#coordinated-single-api-poll-for-data-for-all-entities
-class BlueprintDataUpdateCoordinator(DataUpdateCoordinator):
-    """Class to manage fetching data from the API."""
+class PowerSchoolCoordinator(DataUpdateCoordinator[PowerSchoolData]):
+    """Polls PowerSchool once for all entities of an account."""
 
-    config_entry: IntegrationBlueprintConfigEntry
+    config_entry: PowerSchoolConfigEntry
 
-    async def _async_update_data(self) -> Any:
-        """Update data via library."""
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        config_entry: PowerSchoolConfigEntry,
+        client: PowerSchoolClient,
+    ) -> None:
+        """Initialize the coordinator."""
+        super().__init__(
+            hass,
+            LOGGER,
+            config_entry=config_entry,
+            name=DOMAIN,
+            update_interval=DEFAULT_SCAN_INTERVAL,
+        )
+        self.client = client
+
+    async def _async_update_data(self) -> PowerSchoolData:
+        """Fetch the latest grades."""
         try:
-            return await self.config_entry.runtime_data.client.async_get_data()
-        except IntegrationBlueprintApiClientAuthenticationError as exception:
-            raise ConfigEntryAuthFailed(exception) from exception
-        except IntegrationBlueprintApiClientError as exception:
-            raise UpdateFailed(exception) from exception
+            return await self.client.async_get_data()
+        except PowerSchoolAuthenticationError as err:
+            # Starts the reauth flow in the UI.
+            raise ConfigEntryAuthFailed(err) from err
+        except PowerSchoolError as err:
+            raise UpdateFailed(err) from err
