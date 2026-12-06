@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
     from .data import PowerSchoolConfigEntry
 
-PLATFORMS: list[Platform] = [Platform.BINARY_SENSOR, Platform.SENSOR]
+PLATFORMS: list[Platform] = [Platform.SENSOR]
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PowerSchoolConfigEntry) -> bool:
